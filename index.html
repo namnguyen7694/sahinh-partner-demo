@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đào tạo Lái xe Thanh Hoá</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: sans-serif;
+        background: #111;
+        color: #fff;
+      }
+      header {
+        padding: 12px 16px;
+        background: #1f2937;
+      }
+      #sahinh-app {
+        width: 100%;
+        height: calc(100vh - 48px);
+        touch-action: none;
+      }
+      #app-content {
+        display: none;
+      }
+      #access-denied {
+        display: none;
+        min-height: 100vh;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
+      }
+      #access-denied button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      #access-denied button:hover {
+        background: #1d4ed8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="access-denied">
+      <p>Bạn chưa nhập đúng mã truy cập.</p>
+      <button type="button" id="retry-btn">Nhập lại mã</button>
+    </div>
+
+    <div id="app-content">
+      <header>
+        <strong>Đào tạo Lái xe Thanh Hoá</strong>
+      </header>
+
+      <div id="sahinh-app" style="width: 100%; height: calc(100vh - 48px); touch-action: none;"></div>
+    </div>
+
+    <script>
+      window.onSaHinhEvent = function (event) {
+        console.log("[Partner nhận event]", event);
+      };
+
+      function getExpectedCode() {
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, "0");
+        var mm = String(now.getMinutes()).padStart(2, "0");
+        return "laixehub_" + hh + mm;
+      }
+
+      function loadPartnerSdk() {
+        if (document.getElementById("partner-sdk-script")) return;
+        var script = document.createElement("script");
+        script.id = "partner-sdk-script";
+        script.src = "https://car-exam-603989591127.asia-southeast1.run.app/partner-sdk.js";
+        script.setAttribute("data-partner", "trungtam_local_1");
+        script.setAttribute("data-container", "#sahinh-app");
+        script.async = true;
+        document.body.appendChild(script);
+      }
+
+      function requestAccess() {
+        var deniedEl = document.getElementById("access-denied");
+        var appEl = document.getElementById("app-content");
+
+        while (true) {
+          var input = window.prompt("Vui lòng nhập mã truy cập:");
+          if (input === null) {
+            appEl.style.display = "none";
+            deniedEl.style.display = "flex";
+            return;
+          }
+          if (input.trim() === getExpectedCode()) {
+            deniedEl.style.display = "none";
+            appEl.style.display = "block";
+            loadPartnerSdk();
+            return;
+          }
+          window.alert("Mã truy cập không đúng, vui lòng thử lại.");
+        }
+      }
+
+      document.getElementById("retry-btn").addEventListener("click", requestAccess);
+      requestAccess();
+    </script>
+  </body>
+</html>
